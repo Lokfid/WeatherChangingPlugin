@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.Lokfid.mixins",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MixinLevel",
+    "MixinBiome",
+    "MixinWeatherEffectRenderer"
+  ]
+}

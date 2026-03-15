@@ -5,6 +5,7 @@ import org.rusherhack.client.api.events.client.EventUpdate;
 import org.rusherhack.client.api.feature.module.ModuleCategory;
 import org.rusherhack.client.api.feature.module.ToggleableModule;
 import org.rusherhack.core.event.subscribe.Subscribe;
+import org.rusherhack.core.setting.BooleanSetting;
 import org.rusherhack.core.setting.EnumSetting;
 import org.rusherhack.core.setting.NumberSetting;
 import org.rusherhack.core.event.stage.Stage;
@@ -16,49 +17,45 @@ import org.rusherhack.core.event.stage.Stage;
 @SuppressWarnings("unused")
 public class WeatherModule extends ToggleableModule {
 
-	private enum Weather {Clear,Rain,Thunder}
-	private final EnumSetting<Weather> weather = new EnumSetting<>("Weather","Which weather do you want",Weather.Clear);
-	private final NumberSetting<Double> WeatherGradient = new NumberSetting<>("WeatherLevel", 0.0, 0.0, 1.0)
-			.incremental(0.1);
+	public static WeatherModule INSTANCE;
+
+	public final EnumSetting<Weather> mode = new EnumSetting<>("Weather","Which weather do you want",Weather.Clear);
+	public final NumberSetting<Float> gradient = new NumberSetting<>("Gradient", 0.0f, 0.0f, 1.0f).incremental(0.1f);
+	public final BooleanSetting snow = new BooleanSetting("Snow", false);
+	public final BooleanSetting hotBiomes = new BooleanSetting("InHotBiomes", false);
+	public final BooleanSetting withBlocksAbove = new BooleanSetting("WithBlocksAbove", false);
+
+	public boolean Snow;
+	public float prev = -1;
 
 	public WeatherModule() {
 		super("Weather", "Weather Changing Plugin", ModuleCategory.WORLD);
 
+		INSTANCE = this;
+
 		
 		//register settings
 		this.registerSettings(
-				this.weather,
-				this.WeatherGradient
+				this.mode,
+				this.gradient.setVisibility(() -> mode.getValue() == Weather.Rain),
+				this.snow.setVisibility(() -> mode.getValue() == Weather.Rain),
+				this.hotBiomes.setVisibility(() -> mode.getValue() == Weather.Rain),
+				this.withBlocksAbove.setVisibility(() -> mode.getValue() == Weather.Rain)
 		);
 	}
 
 	@Subscribe(stage = Stage.ALL)
 	private void onUpdate(EventUpdate event) {
-		if (mc.level != null) {
-			if (weather.getValue() == Weather.Rain) {
-				mc.level.setRainLevel(WeatherGradient.getValue().floatValue());
-
-			} else if (weather.getValue() == Weather.Clear) {
-				mc.level.setRainLevel(0F);
-
-			}
-			else if (weather.getValue() == Weather.Thunder){
-				mc.level.setRainLevel(WeatherGradient.getValue().floatValue());
-				mc.level.setThunderLevel(1F);
-			}
-
-		}
+		Snow = snow.getValue();
 	}
-
 
 
 	@Override
 	public void onDisable() {
-		if(mc.level != null) {
-			float rain = 0;
-			mc.level.getRainLevel(rain);
-			mc.level.setRainLevel(rain);
-		}
-
+		Snow = false;
+		prev = -1;
 	}
+
+	public enum Weather {Clear,Rain}
+
 }

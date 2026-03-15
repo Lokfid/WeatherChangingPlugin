@@ -9,7 +9,7 @@ import org.rusherhack.client.api.plugin.Plugin;
  * @author Lokfid
  */
 public class WeatherPlugin extends Plugin {
-	
+
 	@Override
 	public void onLoad() {
 		this.getLogger().info("Weather Plugin Loaded!");
